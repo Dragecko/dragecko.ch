@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <!-- Headers de sécurité -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()">
+  
+  <title>Dragecko — Site perso</title>
+  <meta name="description" content="Portfolio personnel de Dragecko — projets, à propos, contact." />
+  <meta property="og:title" content="Dragecko — Site perso" />
+  <meta property="og:description" content="Portfolio personnel de Dragecko — projets, à propos, contact." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#06b6d4" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2306b6d4'/><text x='50' y='58' font-size='44' text-anchor='middle' fill='white' font-family='Arial'>D</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="Accueil">
+        <span class="logo">D</span>
+        <span>Dragecko<span style="opacity:.6">.ch</span></span>
+      </a>
+      <div class="nav-menu">
+        <a href="#about">À propos</a>
+        <a href="#projects">Projets</a>
+        <a href="#skills">Compétences</a>
+        <a href="#gallery">Galerie</a>
+        <a href="#contact">Contact</a>
+        <button id="themeToggle" class="theme-toggle" aria-label="Changer de thème">Thème</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Popup d'avertissement développement -->
+  <div id="devWarningPopup" class="dev-warning-overlay">
+    <div class="dev-warning-popup">
+      <div class="dev-warning-icon">⚠️</div>
+      <h3>Site en développement</h3>
+      <p>Ce site est actuellement en cours de développement. Vous pourriez rencontrer des bugs ou des fonctionnalités incomplètes.</p>
+      <p>Merci pour votre compréhension !</p>
+      <button id="closeDevWarning" class="btn primary">J'ai compris</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Les vues seront chargées dynamiquement ici par l'architecture MVC -->
+    
+    <!-- SKILLS - Section spéciale pour le composant SkillsTreeMap -->
+    <section id="skills" style="display: none;">
+      <div class="container skills-container">
+        <div id="skills-content">
+          <!-- Le contenu sera généré par le composant SkillsTreeMap -->
+          <div style="text-align: center; padding: 40px; color: var(--dim);">
+            <div style="font-size: 24px; margin-bottom: 10px;">⚡</div>
+            <p>Chargement des compétences...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <div>© <span id="year"></span>Dragecko</div>
+      <div style="display:flex; gap:12px;">
+        <a href="#top">Haut de page ↑</a>
+        <a href="#" aria-label="Mentions">Mentions</a>
+        <a href="#" aria-label="Confidentialité">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Configuration de l'application -->
+  <script src="config/app-config.js"></script>
+  
+  <!-- Services MVC (ordre important) -->
+  <script src="core/services/SecurityService.js"></script>
+  <script src="core/services/CacheService.js"></script>
+  <script src="core/services/ValidationService.js"></script>
+  <script src="core/services/ThemeService.js"></script>
+  <script src="core/services/DevWarningService.js"></script>
+  
+  <!-- Modèles MVC -->
+  <script src="core/models/BaseModel.js"></script>
+  <script src="core/models/PagesModel.js"></script>
+  <script src="core/models/SkillsModel.js"></script>
+  <script src="core/models/ContactModel.js"></script>
+  
+  <!-- Contrôleurs MVC -->
+  <script src="core/controllers/BaseController.js"></script>
+  <script src="core/controllers/PagesController.js"></script>
+  <script src="core/controllers/SkillsController.js"></script>
+  <script src="core/controllers/ContactController.js"></script>
+  
+  <!-- Routeur et Application MVC (POINT D'ENTRÉE) -->
+  <script src="core/Router.js"></script>
+  <script src="core/App.js"></script>
+  
+  <!-- Composants et scripts utilitaires -->
+  <script src="components/SkillsTreeMap.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

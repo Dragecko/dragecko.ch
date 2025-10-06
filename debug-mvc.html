@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug MVC - Dragecko</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        .info { border-left: 4px solid #2196F3; }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #1976D2; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .test-content {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Architecture MVC</h1>
+    
+    <div class="debug-section info">
+        <h3>📋 Instructions</h3>
+        <p>Ce fichier teste le chargement des vues MVC. Cliquez sur les boutons pour diagnostiquer les problèmes.</p>
+        <button onclick="testViewLoading()">Tester le Chargement des Vues</button>
+        <button onclick="testHomePage()">Tester la Page d'Accueil</button>
+        <button onclick="clearLogs()">Effacer les Logs</button>
+    </div>
+
+    <div class="debug-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="test-results"></div>
+    </div>
+
+    <div class="debug-section">
+        <h3>📝 Logs de Debug</h3>
+        <div id="logs" class="log"></div>
+    </div>
+
+    <!-- Chargement de l'architecture MVC -->
+    <script src="config/app-config.js"></script>
+    <script src="core/services/SecurityService.js"></script>
+    <script src="core/services/CacheService.js"></script>
+    <script src="core/services/ValidationService.js"></script>
+    <script src="core/services/ThemeService.js"></script>
+    <script src="core/services/DevWarningService.js"></script>
+    <script src="core/models/BaseModel.js"></script>
+    <script src="core/models/PagesModel.js"></script>
+    <script src="core/models/SkillsModel.js"></script>
+    <script src="core/models/ContactModel.js"></script>
+    <script src="core/controllers/BaseController.js"></script>
+    <script src="core/controllers/PagesController.js"></script>
+    <script src="core/controllers/SkillsController.js"></script>
+    <script src="core/controllers/ContactController.js"></script>
+    <script src="core/Router.js"></script>
+    <script src="core/App.js"></script>
+
+    <script>
+        function log(message) {
+            const logsDiv = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            logsDiv.textContent += `[${timestamp}] ${message}\n`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logs').textContent = '';
+            document.getElementById('test-results').innerHTML = '';
+        }
+
+        function addResult(success, message, details = '') {
+            const resultsDiv = document.getElementById('test-results');
+            const resultClass = success ? 'success' : 'error';
+            const icon = success ? '✅' : '❌';
+            
+            resultsDiv.innerHTML += `
+                <div class="debug-section ${resultClass}">
+                    <strong>${icon} ${message}</strong>
+                    ${details ? `<div class="test-content">${details}</div>` : ''}
+                </div>
+            `;
+        }
+
+        async function testViewLoading() {
+            log('🔍 Test du chargement des vues...');
+            
+            const views = ['hero', 'about', 'projects', 'gallery', 'contact'];
+            let successCount = 0;
+            
+            for (const view of views) {
+                try {
+                    const response = await fetch(`views/${view}.html`);
+                    if (response.ok) {
+                        const content = await response.text();
+                        if (content && content.trim().length > 0) {
+                            addResult(true, `Vue ${view} chargée`, `Taille: ${content.length} caractères`);
+                            log(`✅ Vue ${view}: ${content.length} caractères`);
+                            successCount++;
+                        } else {
+                            addResult(false, `Vue ${view} vide`, 'Le fichier existe mais est vide');
+                            log(`❌ Vue ${view}: fichier vide`);
+                        }
+                    } else {
+                        addResult(false, `Vue ${view} non trouvée`, `Erreur HTTP: ${response.status}`);
+                        log(`❌ Vue ${view}: HTTP ${response.status}`);
+                    }
+                } catch (error) {
+                    addResult(false, `Erreur vue ${view}`, error.message);
+                    log(`❌ Vue ${view}: ${error.message}`);
+                }
+            }
+            
+            log(`📊 Résultat: ${successCount}/${views.length} vues chargées`);
+        }
+
+        async function testHomePage() {
+            log('🏠 Test de la page d\'accueil...');
+            
+            try {
+                // Vérifier que l'application MVC est chargée
+                if (!window.app) {
+                    addResult(false, 'Application MVC non chargée', 'window.app n\'existe pas');
+                    log('❌ window.app non trouvé');
+                    return;
+                }
+                
+                log('✅ Application MVC trouvée');
+                
+                // Vérifier le contrôleur des pages
+                const pagesController = window.app.getController('pages');
+                if (!pagesController) {
+                    addResult(false, 'Contrôleur des pages non trouvé', 'getController("pages") retourne null');
+                    log('❌ Contrôleur des pages non trouvé');
+                    return;
+                }
+                
+                log('✅ Contrôleur des pages trouvé');
+                
+                // Tester le chargement de la page d'accueil
+                try {
+                    await pagesController.showHome();
+                    addResult(true, 'Page d\'accueil chargée avec succès', 'Méthode showHome() exécutée');
+                    log('✅ showHome() exécutée avec succès');
+                    
+                    // Vérifier que le contenu est dans le DOM
+                    const heroSection = document.getElementById('hero') || document.querySelector('.hero');
+                    const aboutSection = document.getElementById('about');
+                    
+                    if (heroSection || aboutSection) {
+                        addResult(true, 'Contenu injecté dans le DOM', 
+                            `Hero: ${heroSection ? 'trouvé' : 'non trouvé'}, About: ${aboutSection ? 'trouvé' : 'non trouvé'}`);
+                        log(`✅ Contenu DOM: Hero=${!!heroSection}, About=${!!aboutSection}`);
+                    } else {
+                        addResult(false, 'Contenu non injecté dans le DOM', 'Aucune section hero ou about trouvée');
+                        log('❌ Aucune section trouvée dans le DOM');
+                    }
+                    
+                } catch (error) {
+                    addResult(false, 'Erreur lors du chargement de la page d\'accueil', error.message);
+                    log(`❌ Erreur showHome(): ${error.message}`);
+                }
+                
+            } catch (error) {
+                addResult(false, 'Erreur générale', error.message);
+                log(`❌ Erreur: ${error.message}`);
+            }
+        }
+
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            log('📄 Page de debug chargée');
+            log('Cliquez sur "Tester le Chargement des Vues" pour commencer');
+            
+            // Test automatique après 2 secondes
+            setTimeout(() => {
+                log('🔄 Test automatique...');
+                testViewLoading();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
